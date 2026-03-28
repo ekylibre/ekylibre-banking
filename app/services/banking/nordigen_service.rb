@@ -6,6 +6,10 @@ module Banking
   class NordigenService
     class AccessExpiredError < StandardError; end
 
+    class RateLimitError < StandardError; end
+
+    class UnknownRequestError < StandardError; end
+
     include Singleton
     SECRET_ID = ENV['NORDIGEN_SECRET_ID']
     SECRET_KEY = ENV['NORDIGEN_SECRET_KEY']
@@ -19,7 +23,7 @@ module Banking
     def get_institution_by_bic(bic)
       generate_token
 
-      get_institutions.select {|b| b.bic == bic }.first
+      get_institutions.select {|b| b['bic'] == bic }.first
     end
 
     def get_institution_by_id(id)
@@ -62,7 +66,9 @@ module Banking
     end
 
     # @param [Hash] opts
-    # @option opts [String] :account_uuid account id
+    # @option opts [String] account_uuid: account id
+    # @option opts [String] date_from: "2021-12-01"
+    # @option opts [String] date_to: "2022-01-30"
     # @return [OpenStructS] account transactions
     # transactions=>
     #   booked=> [{:entryReference="7183900022293"
@@ -77,19 +83,25 @@ module Banking
       generate_token
 
       account = client.account(account_uuid)
-      response = account.get_transactions
+      response = account.get_transactions.deep_symbolize_keys
 
-      if response.status_code == 401
-        raise AccessExpiredError.new(response.details)
+      if response[:status_code].present?
+        if response[:status_code] == 401
+          raise AccessExpiredError.new(response[:details])
+        elsif response[:status_code] == 429
+          raise RateLimitError.new(response[:details])
+        else
+          raise UnknownRequestError.new(response[:details])
+        end
       end
 
-      acounts_transactions = response&.transactions
+      acounts_transactions = response[:transactions]
 
       if acounts_transactions.present?
-        acounts_transactions.booked.map! do |transaction|
+        acounts_transactions[:booked].map! do |transaction|
           Ekylibre::Nordigen::Transaction.new(transaction)
         end
-        acounts_transactions.pending.map! do |transaction|
+        acounts_transactions[:pending].map! do |transaction|
           Ekylibre::Nordigen::Transaction.new(transaction)
         end
       end
@@ -100,7 +112,7 @@ module Banking
       generate_token
 
       requisition = client.requisition.get_requisition_by_id(requisition_id)
-      if requisition.status_code.present? && (%w[400 401 403 404 429].include? requisition.status_code.to_s)
+      if requisition['status_code'].present? && (%w[400 401 403 404 429].include? requisition['status_code'].to_s)
         nil
       else
         Ekylibre::Nordigen::Requisition.new(requisition)
@@ -111,7 +123,7 @@ module Banking
       generate_token
 
       requisition = get_requisition_by_id(requisition_id)
-      requisition.accounts.map do |account_uuid|
+      requisition['accounts'].map do |account_uuid|
         get_account_info(account_uuid)
       end
     end

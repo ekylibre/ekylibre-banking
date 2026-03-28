@@ -6,6 +6,6 @@
   "author": "Thibaut <tgorioux@ekylibre.com>",
   "license": "MIT",
   "dependencies": {
-    "nordigen-bank-ui": "^1.3.3"
+    "nordigen-bank-ui": "^1.5.3"
   }
 }

@@ -1,5 +1,26 @@
 # Changelog
 
+## [1.5.3] - 2023-01-30
+    - Make card elements smaller
+    - Decrease High of the container
+    - Upgrade packages
+
+## [1.5.2] - 2022-12-20
+    - Minify js
+    - Add Husky pre-commit hook to run prettier and minify css/js
+    - Update package version for demo app
+## [1.5.1] - 2022-12-19
+
+- Fix i18n.country typo [#27](https://github.com/nordigen/nordigen-bank-ui/pull/27)
+
+## [1.5.0] - 2022-10-18
+
+- Language query parameter for internalization
+
+## [1.3.4] - 2022-06-03
+
+- Update rollup config to minify js code
+
 ## [1.3.3] - 2022-05-10
 
 - Fix Logotype width

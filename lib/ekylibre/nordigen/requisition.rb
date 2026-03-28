@@ -17,7 +17,7 @@ module Ekylibre
       end
 
       def linked?
-        status == 'LN'
+        self['status'] == 'LN'
       end
     end
   end

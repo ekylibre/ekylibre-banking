@@ -23,12 +23,12 @@ module Banking
       if cash && (bic = cash.bank_identifier_code).present?
         institution = nordigen_service.get_institution_by_bic(bic)
         if institution
-          redirect_to(build_requisition_banking_cash_synchronization_path(cash_id: cash.id, institution_id: institution.id))
+          redirect_to(build_requisition_banking_cash_synchronization_path(cash_id: cash.id, institution_id: institution['id']))
           return
         end
       end
       institutions = nordigen_service.get_institutions
-      @list = institutions.collect(&:marshal_dump).to_json
+      @list = institutions.to_json
     end
 
     def build_requisition
@@ -38,13 +38,13 @@ module Banking
       uuid = SecureRandom.uuid
       redirect_url = self.request.base_url + '/backend/cashes/' + cash_id.to_s
       requisition = nordigen_service.create_requisition(redirect_url: redirect_url,
-                                                          institution_id: institution.id,
+                                                          institution_id: institution['id'],
                                                           reference_id: uuid,
-                                                          max_historical_days: institution.transaction_total_days || 90)
+                                                          max_historical_days: institution['transaction_total_days'] || 90)
       name = "requisition_id_cash_id_#{cash_id}"
-      value = requisition.id
+      value = requisition['id']
       preference = Preference.set!(name, value)
-      redirect_to requisition.link
+      redirect_to requisition['link']
     end
 
     def delete_requisition

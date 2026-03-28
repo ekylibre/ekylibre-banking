@@ -1,8 +1,8 @@
 (function (E) {
     window.config = config = {
-      redirectUrl: "https://www.nordigen.com",
-      logoUrl: "https://cdn.nordigen.com/ais/Nordigen_Logo_Black.svg",
-      text: "",
+      redirectUrl: "https://gocardless.com",
+      logoUrl: "https://cdn-logos.gocardless.com/ais/Nordigen_Logo_Black.svg",
+      text: "Selectionner votre pays puis votre banque pour récupérer vos relevés de compte",
       countryFilter: true,
       styles: {
         // Primary

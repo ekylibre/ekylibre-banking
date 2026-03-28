@@ -1,7 +1,7 @@
 
 # Nordigen Bank UI
 
-![Nordigen Bank UI](https://i.postimg.cc/pTMwtMjh/JS-Ui.png)
+![Nordigen Bank UI](https://i.postimg.cc/Jtwf9YLm/Screenshot-from-2022-08-23-10-47-24.png)
 
 ## Installation
 
@@ -14,9 +14,9 @@ $ yarn add nordigen-bank-ui
 
 Or add package via `script` tag using CDN
 
-* CSS: https://unpkg.com/nordigen-bank-ui@1.0.1/package/src/selector.min.css
+* CSS: https://unpkg.com/nordigen-bank-ui@1.5.2/package/src/selector.min.css
 
-* JS: https://unpkg.com/nordigen-bank-ui@1.0.1/package/src/selector.js
+* JS: https://unpkg.com/nordigen-bank-ui@1.5.2/package/src/selector.min.js
 ## Examples
 
 Full example can be found in a `demo` folder.
@@ -26,19 +26,12 @@ Create `index.html`
 ```html
 <link href="./node_modules/nordigen-bank-ui/package/src/selector.min.css" rel="stylesheet" />
 
-    <div class="institution-content-wrapper">
-        <div id="institution-modal-content">
-            <header class="institution-modal-header ">
-                <span class="institution-modal-close">&times;</span>
-                <h2>Select your bank:</h2>
-            </header>
-        </div>
-    </div>
+    <div id="institution-content-wrapper"></div>
 
-<script src="./node_modules/nordigen-bank-ui/package/src/selector.js"></script>
+<script src="./node_modules/nordigen-bank-ui/package/src/selector.min.js"></script>
 ```
 
-Next step is to fetch aspsp list from [Nordigen API](https://nordigen.com/en/docs/account-information/integration/parameters-and-responses/#/institutions/retrieve%20all%20supported%20Institutions%20in%20a%20given%20country)
+Next step is to fetch institutions list from [Nordigen API](https://nordigen.com/en/docs/account-information/integration/parameters-and-responses/#/institutions/retrieve%20all%20supported%20Institutions%20in%20a%20given%20country)
 
 ```javascript
 // Assume this is response from the API
@@ -72,7 +65,7 @@ Create `institutionSelector` instance and pass following parameters:
 * `institution-modal-content` - div where all banks will be appended
 * configs object
 
-```javascript
+```js
 // Pass your redirect link after user has been authorized in institution
 const config = {
     // Redirect URL that is being used when modal is being closed.
@@ -106,31 +99,26 @@ const config = {
 new institutionSelector(exampleList, 'institution-modal-content', config);
 ```
 
+To use internalization pass query parameter `lang` with appropriate language in [ISO 639-1](https://en.wikipedia.org/wiki/List_of_ISO_639-1_codes#:~:text=ISO%20639%20is%20a%20standardized,later%20versions%20of%20the%20nomenclature) format `lang=de`
+
+
 If custom redirect flow is required with `institution_id` in URL
 
 ```js
-const container = document.querySelector(".institution-container");
-const observer = new MutationObserver((event) => {
-    const institutions = Array.from(document.querySelectorAll('.ob-list-institution > a'));
-    institutions.forEach((institution) => {
-        institution.addEventListener("click", (e) => {
-            e.preventDefault();
-            const aspspId = e.currentTarget.getAttribute('data-institution');
-            // custom redirect
-            window.location = `http://example.com/${aspspId}`;
-        })
-    })
-  });
+const institutionList = Array.from(document.querySelectorAll('.ob-list-institution > a'));
 
-const conf = {
-    childList: true
-};
-observer.observe(container, conf);
+institutionList.forEach((institution) => {
+    institution.addEventListener('click', (e) => {
+        e.preventDefault()
+        const institutionId = institution.getAttribute('data-institution');
+        window.location.href = `https://example.com/${institutionId}`
+    });
+});
 ```
 
 ## Development
 
-Minify and add vendor prefixes before pushing CSS changes
+Minify and add vendor prefixes before pushing CSS and JS changes
 
 ```
 npm run build
@@ -141,3 +129,4 @@ To test fully working example application, consider checking the following repos
 * [Node.js](https://github.com/nordigen/nordigen-node)
 * [Python](https://github.com/nordigen/nordigen-python)
 * [Ruby](https://github.com/nordigen/nordigen-ruby)
+* [PHP](https://github.com/nordigen/nordigen-php)

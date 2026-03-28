@@ -14,7 +14,7 @@ module Banking
         user.notifications.create!(success_notification_params(cash))
       rescue StandardError => error
         error_message = error
-        if error.is_a?(Faraday::ServerError)
+        if error.is_a?(Faraday::ServerError) || error.is_a?(NordigenService::RateLimitError)
           error_message = :nordigen_server_error.tl
         elsif error.is_a?(NordigenService::AccessExpiredError)
           error_message = :access_expired_error.tl
@@ -24,7 +24,6 @@ module Banking
         Rails.logger.error $ERROR_INFO
         Rails.logger.error $ERROR_INFO.backtrace.join("\n")
         ExceptionNotifier.notify_exception($ERROR_INFO, data: { message: error })
-        ElasticAPM.report(error)
         user.notifications.create!(error_notification_params(error_message))
       end
     end
@@ -54,14 +53,18 @@ module Banking
       # Multiple account can be selected for synchronization, so we need to check that at
       # least one account matches cash account (using iban)
       def check_iban(cash, accounts)
-        unless accounts.map(&:iban).include?(cash.iban)
-          raise StandardError.new(:none_account_iban_matches_cash_iban.tl(cash_name: cash.name))
+        iban_in_cash = false
+        accounts.each do |acc|
+          if acc['iban'] == cash.iban
+            iban_in_cash = true
+          end
         end
+        raise StandardError.new(:none_account_iban_matches_cash_iban.tl(cash_name: cash.name)) unless iban_in_cash
       end
 
       def import_bank_statements(cash, accounts, nordigen_service)
-        account = accounts.select {|account| account.iban == cash.iban }.first
-        transactions = nordigen_service.get_account_transactions(account_uuid: account.id)
+        account = accounts.select {|account| account['iban'] == cash.iban }.first
+        transactions = nordigen_service.get_account_transactions(account_uuid: account['id'])
         ::Banking::TransactionsImportService.call(cash: cash, transactions: transactions)
       end
   end

@@ -39,8 +39,8 @@ module Banking
       attr_reader :cash, :transactions
 
       def transactions_by_month
-        transactions.booked.group_by do |item|
-          date = item.transfered_on
+        transactions[:booked].group_by do |item|
+          date = item.initiated_on
           date.beginning_of_month.to_date
         end
       end
@@ -63,12 +63,12 @@ module Banking
       end
 
       def bank_statement_item_already_exists?(item)
-        (item.transaction_number.present? && BankStatementItem.find_by(transaction_number: item.transaction_number)) ||
-          (item.internalTransactionId.present? && BankStatementItem.of_provider(PROVIDER_VENDOR, PROVIDER_NAME, item.internalTransactionId).any?)
+        (item.identifier.present? && BankStatementItem.find_by(transaction_number: item.identifier)) ||
+          (item.internal_id.present? && BankStatementItem.of_provider(PROVIDER_VENDOR, PROVIDER_NAME, item.internal_id).any?)
       end
 
       def create_bank_statement_item(bank_statement, item)
-        raise MissingTransactionIdError.new if item.internalTransactionId.blank?
+        raise MissingTransactionIdError.new if item.internal_id.blank?
 
         bank_statement.items.create!(attributes(item))
       end
@@ -76,7 +76,7 @@ module Banking
       def attributes(item)
         {
           initiated_on: item.initiated_on,
-          transaction_number: item.transaction_number,
+          transaction_number: item.identifier,
           name: item.name,
           memo: item.memo,
           balance: item.balance,
@@ -85,7 +85,7 @@ module Banking
             {
               vendor: PROVIDER_VENDOR,
               name: PROVIDER_NAME,
-              id: item.internalTransactionId
+              id: item.identifier
             }
         }
       end
