@@ -1,5 +1,7 @@
 - requisition_id = Preference.find_by(name: "requisition_id_cash_id_#{resource.id}")&.value
-- requisition = Banking::NordigenService.instance.get_requisition_by_id(requisition_id) if requisition_id.present?
+-# The bank API (GoCardless/Nordigen) may be down or not configured: the cash
+-# page must still render, the synchronization is then shown as inactive
+- requisition = (Banking::NordigenService.instance.get_requisition_by_id(requisition_id) rescue nil) if requisition_id.present?
 
 - requisition_is_active = requisition.present? && requisition.linked?
 - if requisition_is_active

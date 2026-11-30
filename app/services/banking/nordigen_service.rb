@@ -130,8 +130,15 @@ module Banking
 
     private
 
+      # nordigen-ruby raises a bare Exception when the API refuses the
+      # credentials (missing or wrong secret id/key): turn it into an error
+      # of this service so that callers can rescue it like the others
       def generate_token
         client.generate_token
+      rescue Exception => e # rubocop:disable Lint/RescueException
+        raise unless e.instance_of?(Exception)
+
+        raise UnknownRequestError.new("Bank API token refused: #{e.message}")
       end
   end
 
