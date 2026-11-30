@@ -15,21 +15,16 @@ module Ekylibre
         Ekylibre::View::Addon.add(:main_toolbar, 'backend/cashes/sync_bank_account_toolbar', to: 'backend/cashes#show')
       end
 
-      # Runs once the application is initialized: the core has written the theme addons file
+      # Runs once the application is initialized
       config.after_initialize do
         # Deferred classic scripts loaded in this order after the application ones
         # (Propshaft serves app/assets/javascripts)
         JAVASCRIPTS.each do |path|
-          Ekylibre::Plugin.javascripts << path unless Ekylibre::Plugin.javascripts.include?(path)
+          Ekylibre::Extension.insert_js_file(path)
         end
 
-        # Theme addon: tmp/plugins/theme-addons/themes/tekyla/plugins.scss is imported by the
-        # tekyla theme (Dart Sass), the engine stylesheets being in its load paths
-        file = Rails.root.join('tmp', 'plugins', 'theme-addons', 'themes', 'tekyla', 'plugins.scss')
-        import = '@import "banking/all";'
-        if file.exist? && !file.read.include?(import)
-          File.open(file, 'a') { |f| f.puts(import) }
-        end
+        # Theme addon (tekyla theme, Dart Sass; the engine stylesheets are in its load paths)
+        Ekylibre::Extension.insert_css_file('banking/all', themes: 'tekyla')
       end
     end
   end
