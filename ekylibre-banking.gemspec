@@ -9,16 +9,15 @@ Gem::Specification.new do |spec|
   spec.email = ['dev@ekylibre.com']
 
   spec.summary = 'Banking plugin for Ekylibre'
-  spec.required_ruby_version = '>= 2.6.0'
+  spec.required_ruby_version = '>= 3.2'
   spec.homepage = 'https://www.ekylibre.com'
   spec.license = 'AGPL-3.0-only'
 
-  spec.files = Dir.glob(%w[{app,config,db,lib}/**/* vendor/assets/*/*/*/*/* LICENSE.md])
+  spec.files = Dir.glob(%w[{app,config,db,lib}/**/* LICENSE.md])
 
   spec.add_dependency 'nordigen-ruby'
   spec.add_dependency 'securerandom'
 
-  spec.add_development_dependency 'rubocop', '1.11.0'
 
   spec.require_path = ['lib']
 end

@@ -1,5 +1,5 @@
 (function (E) {
-    window.config = config = {
+    const config = {
       redirectUrl: "https://gocardless.com",
       logoUrl: "https://cdn-logos.gocardless.com/ais/Nordigen_Logo_Black.svg",
       text: "Selectionner votre pays puis votre banque pour récupérer vos relevés de compte",

@@ -2,7 +2,8 @@
  *
  * - fix for obInstitutionSbModalContent selector
  * - move all fonction and const inside institutionSelector function
- * - handle turbolinks
+ * - handle turbolinks (now Turbo: data-turbo="false")
+ * - search input listener instead of an inline onkeyup attribute
  * - change labels
  * - Fix ES6 syntax
  */
@@ -74,7 +75,7 @@ function institutionSelector(institutions, targetNode, config = {}) {
     // Set attributes
     search.href = "#";
     input.setAttribute("placeholder", "Rechercher...");
-    input.setAttribute("onkeyup", "_institutionSbSearchAspsp(config)");
+    input.addEventListener("keyup", () => _institutionSbSearchAspsp(config));
 
     searchBox.appendChild(input);
     searchBox.appendChild(searchImg);
@@ -130,7 +131,7 @@ function institutionSelector(institutions, targetNode, config = {}) {
       institutionRow.className += `institution-${el.id}`;
       institutionRow.href = el.id;
 
-      institutionRow.dataset.turbolinks = "false";
+      institutionRow.dataset.turbo = "false";
 
       institutionRow.dataset.institution = el.id;
       institutionRow.appendChild(institutionImg);
@@ -165,7 +166,7 @@ function institutionSelector(institutions, targetNode, config = {}) {
 
       institutionImg.className = `fi fi-${country.toLowerCase()}`;
       institutionRow.href = "#";
-      institutionRow.dataset.turbolinks = "false";
+      institutionRow.dataset.turbo = "false";
       institutionRow.setAttribute("data-country", country);
       institutionRow.appendChild(institutionImg);
       institutionRow.appendChild(instituionSpan);
