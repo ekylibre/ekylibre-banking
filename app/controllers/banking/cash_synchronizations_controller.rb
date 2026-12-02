@@ -5,7 +5,8 @@ module Banking
     def new
       cash = Cash.find_by_id(params[:cash_id])
       nordigen_service = Banking::NordigenService.instance
-      requisition_id = find_requisition_id(cash.id)
+      # Without cash (no cash_id given), the list of the institutions is shown
+      requisition_id = find_requisition_id(cash.id) if cash
       requisition = nordigen_service.get_requisition_by_id(requisition_id) if requisition_id
       if requisition.present? && requisition.linked?
         # requisition could be present and linked, so we keep it
