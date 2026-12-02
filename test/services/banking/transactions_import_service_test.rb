@@ -18,7 +18,8 @@ module Banking
       assert_equal('PAIEMENT PAR CARTE 25/05/2022 MARCHE', item.name)
       assert_nil(item.memo)
       assert_equal(80.20, item.balance)
-      assert_nil(item.transaction_number)
+      # The transaction number is the identifier of the transaction (transactionId, else entryReference)
+      assert_equal('40001875091_12340', item.transaction_number)
       assert_equal('2022-05-26', item.transfered_on.to_s)
     end
 
